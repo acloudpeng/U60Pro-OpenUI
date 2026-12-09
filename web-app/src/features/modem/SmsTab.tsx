@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../data/api'
+import { formatSmsDate } from './smsDate'
 import { locale, t, tm } from '../../i18n'
 import type { SmsCapabilities, SmsMessage } from '../../types'
 import { IMessage, IPlus } from '../../icons'
@@ -9,19 +10,6 @@ import { Card, Empty, Skeleton } from '../../ui/primitives'
 
 const BOX_INBOX = 1
 const BOX_SENT = 2
-
-function formatDate(d?: string) {
-  if (!d) return ''
-  try {
-    const stock = d.match(/^(\d{2});(\d{2});(\d{2});(\d{2});(\d{2});(\d{2})/)
-    const value = stock
-      ? new Date(2000 + Number(stock[1]), Number(stock[2]) - 1, Number(stock[3]), Number(stock[4]), Number(stock[5]), Number(stock[6]))
-      : new Date(d)
-    return Number.isNaN(value.getTime()) ? d : value.toLocaleString(locale())
-  } catch {
-    return d
-  }
-}
 
 export default function SmsTab() {
   const [box, setBox] = useState(BOX_INBOX)
@@ -197,7 +185,7 @@ export default function SmsTab() {
                       {m.tag === 1 && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" />}
                     </div>
                     <p className="mt-0.5 truncate text-[12px] text-ink3">{m.content}</p>
-                    <p className="tnum mt-0.5 text-[11px] text-ink3">{formatDate(m.date)}</p>
+                    <p className="tnum mt-0.5 text-[11px] text-ink3">{formatSmsDate(m.date, locale())}</p>
                   </button>
                 </li>
               ))}
@@ -213,7 +201,7 @@ export default function SmsTab() {
                   <p className="truncate text-[13px] font-semibold text-ink">
                     {box === BOX_INBOX ? t('From: {number}', { number: selected.number || '\u2014' }) : t('To: {number}', { number: selected.number || '\u2014' })}
                   </p>
-                  <p className="tnum mt-0.5 text-[11px] text-ink3">{formatDate(selected.date)}</p>
+                  <p className="tnum mt-0.5 text-[11px] text-ink3">{formatSmsDate(selected.date, locale())}</p>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => deleteMsg(selected.id)}>
                   {t('Delete')}
